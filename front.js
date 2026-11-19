@@ -36,8 +36,8 @@ let modoDificil = false; // true = esconde o overall até completar os 11 jogado
 
 const apitoFinal = new Audio("audio-apito.mp3");
 const musica = new Audio("audio-gremio.mp3");
-musica.volume = 0.2; // 0 a 1
-apitoFinal.volume = 0.2;
+musica.volume = 1; // 0 a 1
+apitoFinal.volume = 1;
 const botaoVerTabela = document.querySelector(".ver__tabela");
 const seletorModo = document.querySelector(".modo");
 
