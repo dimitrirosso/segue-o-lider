@@ -82,6 +82,11 @@ body {
   cursor: pointer;
 }
 
+.container select {
+  padding: 8px 12px;
+  width: 40%;
+}
+
 /* CONTAINER TIME -----------------------------------------------*/
 
 .container__time {
@@ -258,8 +263,15 @@ button:disabled {
   border-bottom: 1px solid #000000;
 }
 
-.jogar__partida {
+.botoes__partida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
   margin-top: 80px;
+}
+
+.botoes__partida button {
+  margin-top: 0;
 }
 
 .resultado.pulsar {
@@ -351,6 +363,11 @@ td:nth-child(2) {
     height: 10%;
     padding: 30px;
     gap: 20px;
+  }
+
+  .container select {
+    padding: 8px 12px;
+    width: 80%;
   }
 
   .container h1 {

@@ -32,11 +32,14 @@ const tituloTabela = document.querySelector(".container__tabela .titulos p");
 const corpoMetade1 = document.getElementById("tabela-1");
 const corpoMetade2 = document.getElementById("tabela-2");
 
-const mostrarOverall = true; // false = esconde o overall dos jogadores sorteados (modo difícil)
+let modoDificil = false; // true = esconde o overall até completar os 11 jogadores // false = esconde o overall dos jogadores sorteados (modo difícil)
 
 const apitoFinal = new Audio("audio-apito.mp3");
 const musica = new Audio("audio-gremio.mp3");
 musica.volume = 0.2; // 0 a 1
+apitoFinal.volume = 0.2;
+const botaoVerTabela = document.querySelector(".ver__tabela");
+const seletorModo = document.querySelector(".modo");
 
 // ajustes da simulação
 const MS_POR_MINUTO = 150; // 90 min ≈ 14 segundos. Aumente para ficar mais lento
@@ -234,6 +237,17 @@ function linhaTabela(time, posicao) {
     </tr>`;
 }
 
+// quantas rodadas já foram realmente jogadas
+function rodadasJogadas() {
+  return partidaTerminou ? rodadaAtual : rodadaAtual - 1;
+}
+
+function voltarParaPartida() {
+  containerTabela.style.display = "none";
+  containerPartida.style.display = "flex";
+  ativarAba(abaPartida);
+}
+
 function renderizarTabela() {
   const ordenados = classificacao();
   const linhas = ordenados.map((t, i) => linhaTabela(t, i + 1));
@@ -241,8 +255,15 @@ function renderizarTabela() {
   corpoMetade1.innerHTML = linhas.slice(0, 10).join("");
   corpoMetade2.innerHTML = linhas.slice(10).join("");
 
-  if (rodadaAtual < totalRodadas) {
-    tituloTabela.textContent = `Após a rodada ${rodadaAtual}`;
+  const jogadas = rodadasJogadas();
+
+  if (!partidaTerminou) {
+    // partida ainda não foi jogada: só dá pra voltar pra ela
+    tituloTabela.textContent =
+      jogadas === 0 ? "Antes da primeira rodada" : `Após a rodada ${jogadas}`;
+    botaoProximaPartida.textContent = "Voltar para a partida";
+  } else if (jogadas < totalRodadas) {
+    tituloTabela.textContent = `Após a rodada ${jogadas}`;
     botaoProximaPartida.textContent = "Iniciar próxima partida";
   } else {
     const posicao = ordenados.findIndex((t) => t.ehUsuario) + 1;
@@ -278,7 +299,7 @@ function mostrarOpcoes() {
     card.innerHTML = `
       <p>${jogador.nome}</p>
       <p>${jogador.posicao}</p>
-      ${mostrarOverall ? `<p>${jogador.overall}</p>` : ""}
+            ${!modoDificil ? `<p>${jogador.overall}</p>` : ""}
     `;
     card.addEventListener("click", () => escolherJogador(jogador));
     listaJogadores.appendChild(card);
@@ -296,20 +317,28 @@ function mostrarEscalacao() {
   ordenarEscalacao();
   rodapeTime.innerHTML = "";
 
+  // no modo difícil, só revela os overalls quando o time está completo
+  const revelar = !modoDificil || escalacao.length === 11;
+
   escalacao.forEach((jogador) => {
     const card = document.createElement("div");
     card.classList.add("jogador__escolhido");
     card.innerHTML = `
       <span>${jogador.nome}</span>
       <span>${jogador.posicao}</span>
-      <strong>${jogador.overall}</strong>
+      ${revelar ? `<strong>${jogador.overall}</strong>` : ""}
     `;
     rodapeTime.appendChild(card);
   });
 
-  overallTime.textContent = escalacao.length
-    ? Math.round(calcMedia(escalacao))
-    : 0;
+  if (!revelar) {
+    overallTime.textContent = "?";
+  } else {
+    overallTime.textContent = escalacao.length
+      ? Math.round(calcMedia(escalacao))
+      : 0;
+  }
+
   mensagem.textContent = `Escolha 11 jogadores para continuar! (${escalacao.length}/11)`;
 }
 
@@ -366,7 +395,8 @@ function prepararPartida() {
   listaGols.innerHTML = "";
 
   botaoIniciar.disabled = false;
-  botaoIniciar.textContent = "Iniciar Partida";
+  botaoVerTabela.style.display = "";
+  botaoVerTabela.disabled = false;
 }
 
 // chance de gol por minuto de cada time, baseada na diferença de overall
@@ -436,6 +466,7 @@ function fimDeJogo() {
 
   tempoPartida.textContent = `Fim de jogo - ${texto}`;
   botaoIniciar.textContent = "Ver tabela";
+  botaoVerTabela.style.display = "none"; // já existe o "Ver tabela" principal
 }
 
 function iniciarPartida() {
@@ -449,6 +480,7 @@ function iniciarPartida() {
   musica.play();
   botaoIniciar.disabled = true;
   botaoIniciar.textContent = "Bola rolando...";
+  botaoVerTabela.disabled = true; // não deixa sair da tela com a bola rolando
 
   const chances = chancesDeGol();
   let minuto = 0;
@@ -481,6 +513,7 @@ function iniciarPartida() {
 
 botaoComecar.addEventListener("click", () => {
   nomeTime = inputNome.value.trim() || "Meu Time";
+  modoDificil = seletorModo.value === "dificil";
   escalacao = [];
 
   containerInicio.style.display = "none";
@@ -492,12 +525,16 @@ botaoComecar.addEventListener("click", () => {
 });
 
 botaoProximaPartida.addEventListener("click", () => {
-  if (rodadaAtual < totalRodadas) {
+  if (!partidaTerminou) {
+    voltarParaPartida(); // veio da partida, ainda não jogada
+  } else if (rodadaAtual < totalRodadas) {
     prepararPartida();
   } else {
     location.reload(); // campeonato acabou
   }
 });
+
+botaoVerTabela.addEventListener("click", mostrarTabela);
 
 botaoAvancar.addEventListener("click", prepararPartida);
 botaoIniciar.addEventListener("click", iniciarPartida);
