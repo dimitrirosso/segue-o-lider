@@ -394,6 +394,7 @@ function prepararPartida() {
   tempoPartida.textContent = "Pré-jogo";
   listaGols.innerHTML = "";
 
+  botaoIniciar.textContent = "Iniciar Partida"; // <-- linha nova
   botaoIniciar.disabled = false;
   botaoVerTabela.style.display = "";
   botaoVerTabela.disabled = false;
